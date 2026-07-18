@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api.js'
-import EstadoBadge from '../components/EstadoBadge.jsx'
+import { api } from '../../shared/api.js'
+import EstadoBadge from '../../shared/components/EstadoBadge.jsx'
 
 const ORDEN = ['solicitado', 'autorizado', 'agendado', 'cumplido', 'vencido', 'cancelado']
 

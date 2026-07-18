@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { api } from '../api.js'
+import { api } from '../../shared/api.js'
 
 const ROLES = [['admin', 'Administrador'], ['gestor', 'Gestor'], ['cliente', 'Cliente']]
 const USUARIO_VACIO = { username: '', email: '', first_name: '', last_name: '',

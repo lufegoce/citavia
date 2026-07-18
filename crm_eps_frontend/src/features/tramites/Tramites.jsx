@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
-import { api, apiUpload } from '../api.js'
-import EstadoBadge from '../components/EstadoBadge.jsx'
+import { api, apiUpload } from '../../shared/api.js'
+import EstadoBadge from '../../shared/components/EstadoBadge.jsx'
 
 const TIPOS = ['cita', 'examen', 'medicamento', 'procedimiento']
 const CON_DOCUMENTOS = ['examen', 'medicamento', 'procedimiento']

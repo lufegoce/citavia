@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { api } from '../api.js'
+import { api } from '../../shared/api.js'
 
 const VACIO = { tipo_documento: 'CC', numero_documento: '', nombres: '', apellidos: '',
   fecha_expedicion: '', lugar_expedicion: '', fecha_nacimiento: '', lugar_nacimiento: '',

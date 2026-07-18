@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { login } from '../api.js'
+import { login } from '../../shared/api.js'
 
 export default function Login() {
   const [form, setForm] = useState({ username: '', password: '' })

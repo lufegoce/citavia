@@ -4,44 +4,9 @@ from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from django.utils import timezone
 from datetime import timedelta
-from .models import (EPS, Cliente, Tramite, Notificacion, AuditoriaAcceso,
-                     DocumentoTramite, ParametroSistema, Usuario)
-from .serializers import (EPSSerializer, ClienteSerializer, TramiteSerializer,
-                          NotificacionSerializer, DocumentoTramiteSerializer,
-                          UsuarioSerializer, ParametroSistemaSerializer)
-from .permisos import EsAdmin, PermisoPorRol
-
-
-class AuditoriaMixin:
-    """Registra accesos a datos de clientes (Ley 1581/2012)."""
-    def _auditar(self, accion, cliente_id=None):
-        AuditoriaAcceso.objects.create(
-            usuario=self.request.user if self.request.user.is_authenticated else None,
-            cliente_id=cliente_id,
-            accion=accion,
-            entidad=self.queryset.model.__name__,
-            ip=self.request.META.get('REMOTE_ADDR'))
-
-    def retrieve(self, request, *args, **kwargs):
-        resp = super().retrieve(request, *args, **kwargs)
-        cid = kwargs.get('pk') if self.queryset.model is Cliente else None
-        self._auditar('consulta', cid)
-        return resp
-
-
-class EPSViewSet(viewsets.ModelViewSet):
-    queryset = EPS.objects.all()
-    serializer_class = EPSSerializer
-    permission_classes = [PermisoPorRol]
-
-
-class ClienteViewSet(AuditoriaMixin, viewsets.ModelViewSet):
-    queryset = Cliente.objects.select_related('eps').all()
-    serializer_class = ClienteSerializer
-    permission_classes = [PermisoPorRol]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['eps', 'regimen', 'tipo_documento']
-    search_fields = ['nombres', 'apellidos', 'numero_documento', 'email']
+from ..models import Tramite
+from ..serializers import TramiteSerializer
+from ..permisos import PermisoPorRol
 
 
 class TramiteViewSet(viewsets.ModelViewSet):
@@ -148,67 +113,3 @@ class TramiteViewSet(viewsets.ModelViewSet):
         from django.db.models import Count
         data = self.get_queryset().values('estado').annotate(total=Count('id'))
         return Response({d['estado']: d['total'] for d in data})
-
-
-class NotificacionViewSet(viewsets.ModelViewSet):
-    queryset = Notificacion.objects.select_related('tramite').all()
-    serializer_class = NotificacionSerializer
-    permission_classes = [PermisoPorRol]
-    filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['enviada', 'canal']
-
-
-class DocumentoTramiteViewSet(viewsets.ModelViewSet):
-    queryset = DocumentoTramite.objects.select_related('tramite', 'subido_por').all()
-    serializer_class = DocumentoTramiteSerializer
-    permission_classes = [PermisoPorRol]
-    filter_backends = [DjangoFilterBackend]
-    filterset_fields = ['tramite', 'tipo_documento']
-
-    def perform_create(self, serializer):
-        serializer.save(subido_por=self.request.user if self.request.user.is_authenticated else None)
-
-
-class UsuarioViewSet(viewsets.ModelViewSet):
-    """Administración de usuarios: solo rol admin."""
-    queryset = Usuario.objects.all().order_by('username')
-    serializer_class = UsuarioSerializer
-    permission_classes = [EsAdmin]
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['rol', 'is_active']
-    search_fields = ['username', 'email', 'first_name', 'last_name']
-
-    def destroy(self, request, *args, **kwargs):
-        """No se eliminan usuarios: se desactivan (conserva auditoría)."""
-        usuario = self.get_object()
-        usuario.is_active = False
-        usuario.save()
-        return Response(status=204)
-
-
-class ParametroSistemaViewSet(viewsets.ModelViewSet):
-    """Configuración del sistema: solo rol admin."""
-    queryset = ParametroSistema.objects.all()
-    serializer_class = ParametroSistemaSerializer
-    permission_classes = [EsAdmin]
-
-    def perform_create(self, serializer):
-        serializer.save(actualizado_por=self.request.user)
-
-    def perform_update(self, serializer):
-        serializer.save(actualizado_por=self.request.user)
-
-
-from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
-
-
-class MeView(APIView):
-    """Datos del usuario autenticado (para el frontend)."""
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        u = request.user
-        return Response({'id': u.id, 'username': u.username, 'rol': getattr(u, 'rol', ''),
-                         'nombre': u.get_full_name() or u.username,
-                         'es_admin': u.is_superuser or getattr(u, 'rol', '') == 'admin'})

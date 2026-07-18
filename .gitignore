@@ -8,6 +8,8 @@ env/
 .venv/
 *.egg-info/
 .env
+staticfiles/
+media/
 
 # Node
 node_modules/
