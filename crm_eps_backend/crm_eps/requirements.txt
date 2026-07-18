@@ -1,0 +1,9 @@
+Django>=6.0
+djangorestframework>=3.16
+djangorestframework-simplejwt>=5.5
+django-filter>=25.1
+psycopg[binary]>=3.2
+gunicorn>=23.0
+python-dotenv>=1.0
+twilio>=9.6
+requests>=2.32

@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tinta: #0d2b2b;
+  --color-pino: #0f5c5a;
+  --color-pino-claro: #e3f0ef;
+  --color-arena: #f7f6f3;
+  --color-alerta: #b4552d;
+  --font-display: "Sora", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-arena);
+  color: var(--color-tinta);
+}
+
+h1, h2, h3, .display { font-family: var(--font-display); }
